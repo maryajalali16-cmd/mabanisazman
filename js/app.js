@@ -72,25 +72,40 @@ function exportPptx(){
    return sl;
   };
   const addDiagram=(sl,items,x,y,w,h)=>{
-   const n=items.length;if(!n)return;
-   const cols=n<=3?n:2,rows=Math.ceil(n/cols),gapX=.16,gapY=.18;
-   const cellW=(w-gapX*(cols-1))/cols,cellH=Math.min(.92,(h-gapY*(rows-1))/rows);
-   const totalH=rows*cellH+(rows-1)*gapY,top=y+(h-totalH)/2;
-   const fills=[C.mint,C.sand,C.pale],accents=[C.teal,C.gold,C.coral];
-   const coords=[];
-   items.forEach((v,i)=>{
-    const row=Math.floor(i/cols),col=i%cols;
-    const xx=x+col*(cellW+gapX),yy=top+row*(cellH+gapY);
-    coords.push({x:xx,y:yy,cx:xx+cellW/2,cy:yy+cellH/2});
-   });
-   if(n>=3&&n<=5){for(let i=0;i<coords.length-1;i++){const a=coords[i],b=coords[i+1];line(sl,a.cx,a.cy,b.cx,b.cy,"AABAB9",1.3)}}
-   items.forEach((v,i)=>{
-    const p=coords[i],fill=fills[i%3],accent=accents[i%3];
-    rect(sl,p.x,p.y,cellW,cellH,fill,fill,.13);
-    circle(sl,p.x+.12,p.y+.13,.22,accent);
-    tx(sl,String(i+1).padStart(2,"0"),p.x+.1,p.y+.12,.26,.23,{fontSize:7.5,bold:true,color:C.white,align:"center"});
-    tx(sl,v,p.x+.18,p.y+.37,cellW-.36,cellH-.43,{fontSize:n>5?9.5:11,bold:true,color:C.navy2,align:"center"});
-   });
+   const vals=items.slice(0,7),n=vals.length;if(!n)return;
+   const palette=[C.teal,C.gold,C.coral,C.navy2],pale=[C.mint,C.sand,C.pale,"E9EAF2"];
+   const node=(v,i,x0,y0,ww,hh,fs=10)=>{
+    rect(sl,x0,y0,ww,hh,pale[i%4],pale[i%4],.13);
+    circle(sl,x0+.13,y0+.13,.24,palette[i%4]);
+    tx(sl,String(i+1),x0+.13,y0+.135,.24,.22,{fontSize:7.5,bold:true,color:C.white,align:"center"});
+    tx(sl,v,x0+.17,y0+.40,ww-.34,hh-.47,{fontSize:fs,bold:true,color:C.navy2,align:"center"});
+   };
+   const arrow=(x1,y1,x2,y2)=>{
+    sl.addShape(shape.line,{x:x1,y:y1,w:x2-x1,h:y2-y1,line:{color:"9AAEAE",width:1.7,endArrowType:"triangle"}});
+   };
+   if(n===2){
+    const gap=.28,cw=(w-gap)/2,ch=Math.min(1.75,h-.3),yy=y+(h-ch)/2;
+    node(vals[0],0,x,yy,cw,ch,11);node(vals[1],1,x+cw+gap,yy,cw,ch,11);
+    circle(sl,x+w/2-.22,yy+ch/2-.22,.44,C.navy2);
+    tx(sl,"↔",x+w/2-.22,yy+ch/2-.22,.44,.44,{fontSize:18,bold:true,color:C.white,align:"center"});
+   }else if(n===3){
+    const gap=.32,cw=(w-gap*2)/3,ch=1.72,yy=y+(h-ch)/2;
+    vals.forEach((v,i)=>node(v,i,x+i*(cw+gap),yy,cw,ch,10.5));
+    arrow(x+cw+.03,yy+ch/2,x+cw+gap-.05,yy+ch/2);
+    arrow(x+2*cw+gap+.03,yy+ch/2,x+2*cw+2*gap-.05,yy+ch/2);
+   }else if(n===4){
+    const gap=.2,cw=(w-gap)/2,ch=(h-.22)/2;
+    vals.forEach((v,i)=>node(v,i,x+(i%2)*(cw+gap),y+Math.floor(i/2)*(ch+.22),cw,ch,10));
+    line(sl,x+w/2,y+.08,x+w/2,y+h-.08,"BCC8C8",1);
+    line(sl,x+.08,y+h/2,x+w-.08,y+h/2,"BCC8C8",1);
+   }else{
+    const rows=Math.ceil(n/2),gapY=.11,ch=Math.min(.70,(h-gapY*(rows-1))/rows),top=y+(h-(rows*ch+(rows-1)*gapY))/2;
+    vals.forEach((v,i)=>{
+     const row=Math.floor(i/2),col=i%2,ww=(w-.18)/2,xx=x+col*(ww+.18),yy=top+row*(ch+gapY);
+     node(v,i,xx,yy,ww,ch,9.2);
+     if(i>=2){const prev=vals[i-2];if(prev)arrow(xx+ww/2,yy-.07,xx+ww/2,yy-.01)}
+    });
+   }
   };
   deck.forEach((s,i)=>{
    if(s.type==="cover"||s.type==="references"){addCover(s,s.type==="references");return}
