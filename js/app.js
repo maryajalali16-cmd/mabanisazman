@@ -5,7 +5,7 @@
  toast("در حال آماده‌سازی PDF؛ لطفاً صفحه را باز نگه دارید.");
  const host=document.createElement("div");
  host.dir="rtl";
- host.style.cssText="position:fixed;left:0;top:0;width:1200px;height:675px;z-index:9998;background:#fff;pointer-events:none;";
+ host.style.cssText="position:fixed;left:0;top:0;width:1200px;height:675px;z-index:9;background:#fff;pointer-events:none;";
  document.body.appendChild(host);
  const pdf=new JsPDF({orientation:"landscape",unit:"mm",format:[297,167.0625],compress:true});
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
