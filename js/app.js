@@ -4,7 +4,7 @@
  toast("در حال ساخت PDF؛ لطفاً صفحه را باز نگه دارید.");
  const host=document.createElement("div");
  host.dir="rtl";
- host.style.cssText="position:fixed;left:0;top:0;width:1200px;z-index:-1;opacity:.01;pointer-events:none;background:#fff;";
+ host.style.cssText="position:fixed;left:0;top:0;width:1200px;z-index:9999;opacity:1;pointer-events:none;background:#fff;";
  document.body.appendChild(host);
  deck.forEach((s,i)=>{
   const el=document.createElement("section");
